@@ -8,7 +8,7 @@ const {sendOTPEmail}=require('../utils/email');
 const generateToken=(id,role)=>{
     return jwt.sign({id,role},process.env.JWT_SECRET,{expiresIn:'7d'});
 }
-
+ 
 
 // Register User
 exports.registerUser = async (req, res) => {
@@ -23,11 +23,11 @@ exports.registerUser = async (req, res) => {
             });
         }
 
-        // Hash password
+        // Hash password (means encypted.........)
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
 
-        // Create user
+        // Create user(if user not exists .................)
         const user = await User.create({
             name,
             email,
@@ -36,26 +36,26 @@ exports.registerUser = async (req, res) => {
             isVerified: false
         });
 
-        // Generate OTP
+        // Generate OTP........(random )
         const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
         console.log(`OTP for ${email}: ${otp}`);
 
-        // Save OTP
+        // Save OTP.........
         await OTP.create({
             email,
             otp,
             action: 'account_verification'
         });
 
-        // Send OTP
+        // Send OTP.......
         await sendOTPEmail(
             email,
             otp,
             'account_verification'
         );
 
-        // Send ONE response
+        // Send one  response
         return res.status(201).json({
             message: "OTP sent to email for verification",
             email: user.email

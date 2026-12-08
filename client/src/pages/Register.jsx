@@ -77,7 +77,8 @@ const Register = () => {
                             />
                         </div>
                     </>
-                ) : (
+                ) : 
+                (
                     <div>
                         <p className="text-sm text-green-700 bg-green-50 p-3 mb-4 rounded border border-green-200">
                             An OTP has been sent to your email. Please verify your account.
@@ -94,7 +95,6 @@ const Register = () => {
                         />
                     </div>
                 )}
-
                 <button
                     type="submit"
                     disabled={loading}

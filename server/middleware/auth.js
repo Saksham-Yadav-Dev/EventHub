@@ -1,7 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-
 //check user login or not
 const protect = async (req, res, next) => {
     let token = req.headers.authorization;

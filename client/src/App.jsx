@@ -18,10 +18,10 @@ function App() {
                 <main className="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <Routes>
                         <Route path="/" element={<Home />} />
-                        <Route path="/events/:id" element={<EventDetail />} />
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/register" element={<Register />} />
-                        <Route path="/dashboard" element={<UserDashboard />} />
+                        <Route path="/events/:id" element={<EventDetail/>} />
+                        <Route path="/login" element={<Login/>} />
+                        <Route path="/register" element={<Register/>} />
+                        <Route path="/dashboard" element={<UserDashboard/>} />
                         <Route path="/admin" element={<AdminDashboard />} />
                         <Route path="/payment-success" element={<PaymentSuccess />} />
                         <Route path="/payment-failed" element={<PaymentFailed />} />
@@ -33,5 +33,4 @@ function App() {
     
     );
 }
-
 export default App;

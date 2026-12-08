@@ -7,6 +7,11 @@ const Home = () => {
     const [events, setEvents] = useState([]);  //eventData
     const [search, setSearch] = useState(''); //searchData
     const [loading, setLoading] = useState(true);
+
+
+const [recommendedEvents, setRecommendedEvents] = useState([]);
+const [recommendationLoading, setRecommendationLoading] = useState(false);
+
     
 
     //jab bhi koi event search karega tab yeh chalega
@@ -27,6 +32,35 @@ const Home = () => {
             setLoading(false);
         }
     };
+
+
+const fetchRecommendations = async () => {
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+        setRecommendedEvents([]);
+        return;
+    }
+
+    setRecommendationLoading(true);
+
+    try {
+        const { data } = await api.get('/recommendations');
+        setRecommendedEvents(data);
+    } catch (error) {
+        console.error('Error fetching recommendations:', error);
+        setRecommendedEvents([]);
+    } finally {
+        setRecommendationLoading(false);
+    }
+};
+
+
+useEffect(() => {
+    fetchRecommendations();
+}, []);
+
+
 
     return (
         <div className="flex flex-col min-h-screen">
@@ -80,6 +114,68 @@ const Home = () => {
                     <p className="text-gray-500 text-sm leading-relaxed">All transactions and registrations are bounded by cutting-edge security and 2FA OTP tech.</p>
                 </div>
             </div>
+
+            {/* AI Recommended Events */}
+            {localStorage.getItem('token') && (
+                <section className="mb-14">
+                    <div className="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 className="text-3xl font-extrabold text-gray-900">
+                                Recommended for You
+                            </h2>
+                            <p className="text-gray-500 mt-2">
+                                Events selected based on your interests and activity.
+                            </p>
+                        </div>
+                        <span className="text-sm bg-purple-100 text-purple-700 px-3 py-2 rounded-full font-semibold">
+                            AI Powered
+                        </span>
+                    </div>
+
+                    {recommendationLoading ? (
+                        <p className="text-gray-500 py-6">Finding events for you...</p>
+                    ) : recommendedEvents.length === 0 ? (
+                        <p className="text-gray-500 py-6">
+                            No personalized recommendations yet.
+                            Book some events to improve your recommendations.
+                        </p>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {recommendedEvents.map(event => (
+                                <div key={event._id} className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition flex flex-col border border-purple-100">
+                                    <div className="h-48 bg-gray-200 overflow-hidden relative">
+                                        {event.image ? (
+                                            <img src={event.image} alt={event.title} className="w-full h-full object-cover" />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center bg-gray-200 text-gray-600 font-bold text-2xl">
+                                                {event.category || 'Event'}
+                                            </div>
+                                        )}
+                                        <div className="absolute top-4 right-4 bg-white px-3 py-1 rounded-full text-sm font-bold shadow">
+                                            {event.ticketPrice === 0 ? 'FREE' : `₹${event.ticketPrice}`}
+                                        </div>
+                                    </div>
+
+                                    <div className="p-6 flex flex-col flex-grow">
+                                        <div className="text-xs font-bold text-purple-700 uppercase tracking-wider mb-2">{event.category}</div>
+                                        <h3 className="text-xl font-bold text-gray-800 mb-3">{event.title}</h3>
+                                        <div className="text-sm text-gray-600 mb-4 space-y-2">
+                                            <p>📅 {new Date(event.date).toLocaleDateString()}</p>
+                                            <p>📍 {event.location}</p>
+                                        </div>
+                                        <div className="mt-auto">
+                                            <p className="text-xs text-purple-600 font-medium mb-3">Suggested based on your interests</p>
+                                            <Link to={`/events/${event._id}`} className="block w-full text-center bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 rounded-lg transition">
+                                                Explore Event
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            )}
 
             <div className="flex items-center justify-between mb-8 px-2 border-b border-gray-200 pb-4">
                 <h2 className="text-3xl font-extrabold text-gray-900">Upcoming Events</h2>

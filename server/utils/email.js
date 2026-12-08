@@ -34,7 +34,6 @@ const sendingBookingEmail = async (userEmail, userName, eventTitle) => {
         );
     }
 };
-
 // Function to send OTP email
 const sendOTPEmail = async (email, otp, type) => {
     try {
